@@ -61,7 +61,7 @@ export default function ResultsDisplay({ result, language = "en" }: ResultsDispl
 
   const getEngineLabel = (src: string) => {
     if (src === "HuggingFace_Space") {
-      return language === "ar" ? "نموذج Hugging Face (نشط)" : "Hugging Face Model (Active)";
+      return language === "ar" ? "نموذج التنبؤ (نشط)" : "Prediction Model (Active)";
     }
     return language === "ar" ? "غير معروف" : "Unknown";
   };

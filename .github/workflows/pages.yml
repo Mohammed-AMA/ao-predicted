@@ -1,8 +1,7 @@
 name: Deploy frontend to GitHub Pages
 
+# Manual only: GitHub Pages is currently disabled (the AI Studio app is the frontend).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

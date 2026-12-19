@@ -4,12 +4,14 @@ Screening aid that estimates the probability of post-bronchodilator airflow obst
 pre-bronchodilator spirometry. **Not a diagnostic device.**
 
 ```
-Browser (GitHub Pages)  ──►  Node API (server.ts)  ──►  Hugging Face Space (FastAPI + model)
-   static React app          rate limits, admin auth,      GLI-2012 z-scores + ensemble
-                             PDF report, results DB       (X-API-Key protected)
+Browser  ──►  Node app (server.ts, serves the React UI)  ──►  Model API (api/, FastAPI)
+              rate limits, admin auth, PDF report,            GLI-2012 z-scores + ensemble,
+              results DB                                       X-API-Key protected
+                                                                      │
+                                                          model files: Hugging Face Hub
 ```
 
-The browser never talks to the model directly, and no model credentials ever reach the browser.
+The browser never talks to the model API directly, and no model credentials reach the browser.
 
 ## Configuration
 
@@ -17,13 +19,13 @@ Copy `.env.example` and fill it in. The important values:
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `MODEL_API_URL`, `MODEL_API_KEY` | Node API | Hugging Face Space URL and shared secret (`API_KEY` on the Space) |
-| `ADMIN_TOKEN` | Node API | Required for `/admin` and the live socket; admin is disabled if empty |
-| `ALLOWED_ORIGINS` | Node API | e.g. `https://<user>.github.io` |
-| `STORE_IDENTIFIER` | Node API | `false` by default: patient identifiers are not saved |
-| `API_BASE_URL` | GitHub repo *variable* | Public URL of the Node API, baked into the Pages build |
+| `MODEL_API_URL`, `MODEL_API_KEY` | Node app | URL of the model API and its shared secret (`API_KEY` on the model API) |
+| `ADMIN_TOKEN` | Node app | Required for `/admin` and the live socket; admin is disabled if empty |
+| `STORE_IDENTIFIER` | Node app | `false` by default: patient identifiers are not saved |
+| `DB_PATH` | Node app | SQLite file location (resets on redeploy unless on a persistent volume) |
+| `API_KEY`, `MODEL_REPO`, `MODEL_REVISION` | Model API (`api/`) | Shared secret, Hugging Face model repo, and the pinned commit to load |
 
-Never commit `.env`. `API_BASE_URL` is a public URL, not a secret.
+Never commit `.env`.
 
 ## Run locally
 
@@ -34,7 +36,8 @@ npm run dev        # http://localhost:3000
 
 ## Deploy
 
-- **Model:** see `deploy/4_upload_hf.py` (uploads the model repo and the Docker Space).
-- **Frontend:** push to `main`; `.github/workflows/pages.yml` builds and publishes to GitHub Pages.
-- **Node API:** any Node host (Cloud Run, Render, Fly). Its local disk is ephemeral, so use a
-  hosted database (`db/schema.sql`) if results must persist.
+- **Model files:** published on the Hugging Face Hub (`malmeshari1/ao-predicted`).
+- **Model API:** the `api/` folder is a Docker service (see `api/README.md`); it downloads the pinned
+  model from Hugging Face at startup.
+- **Node app:** deployed from Google AI Studio. Its local disk is ephemeral, so use a hosted
+  database (`db/schema.sql`) if results must persist.

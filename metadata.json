@@ -1,0 +1,8 @@
+{
+  "name": "AO Predicted",
+  "description": "ML-powered tool for predicting post-bronchodilator airflow obstruction from pre-BD spirometry data using GLI-2012 z-scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
